@@ -1,3 +1,4 @@
+
 <?php
 require "connect.php";
 
@@ -8,7 +9,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $city_id = (int) ($_POST["city_id"] ?? 0);
 
     if ($festival_name !== "" && $days > 0 && $city_id > 0) {
-        $stmt = $conn->prepare("INSERT INTO festivals (festival_name, days, city_id) VALUES (?, ?, ?)");
+        $stmt = $conn->prepare("INSERT INTO festivals (festival_name, days, city_id) SELECT ?, ?, city_id FROM exam_cities WHERE city_id = ?");
         $stmt->execute([$festival_name, $days, $city_id]);
     }
 
@@ -19,7 +20,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 // Get all festivals with their city names
 $sql = "SELECT f.festival_name, f.days, c.city_name
         FROM festivals f
-        JOIN exam_cities c ON f.city_id = c.id";
+        JOIN exam_cities c ON f.city_id = c.city_id";
 $festivals = $conn->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 ?>
 <!DOCTYPE html>
